@@ -16,3 +16,6 @@ double AsianOption::payoffPath(const std::vector<double>& path) const {
     return payoff(sum / path.size());
 }
 
+bool AsianOption::isAsianOption() const {
+    return true;
+}

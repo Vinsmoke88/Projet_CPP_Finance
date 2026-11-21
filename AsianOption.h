@@ -13,4 +13,6 @@ class AsianOption : public Option {
 
         double payoffPath(const std::vector<double>& path) const;
 
+        bool isAsianOption() const;
+
 };

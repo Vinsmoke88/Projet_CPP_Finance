@@ -13,3 +13,7 @@ double Option::getExpiry() const
 double Option::payoffPath(const std::vector<double>& path) const {
     return payoff(path.back());
 }
+
+bool Option::isAsianOption() const {
+    return false;
+}
