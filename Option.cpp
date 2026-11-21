@@ -9,3 +9,7 @@ double Option::getExpiry() const
     {
         return _expiry;
     }
+
+double Option::payoffPath(const std::vector<double>& path) const {
+    return payoff(path.back());
+}

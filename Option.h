@@ -1,6 +1,7 @@
 
 #ifndef OPTION_H
 #define OPTION_H
+#include <vector>
 
 class Option 
 {
@@ -15,6 +16,8 @@ class Option
         virtual double payoff(double z) const = 0;
 
         virtual ~Option() = default;
+
+        virtual double payoffPath(const std::vector<double>& path) const;
 };
 
 #endif
