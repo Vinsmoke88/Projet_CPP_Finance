@@ -1,4 +1,5 @@
 #include "AsianOption.h"
+#include <cstddef>
 
 AsianOption::AsianOption(const std::vector<double>& timeSteps) : Option(timeSteps.back()), _timeSteps(timeSteps) {
 
