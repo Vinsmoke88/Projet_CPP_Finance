@@ -1,6 +1,13 @@
 #include "AmericanOption.h"
+#include <stdexcept>
 
-bool AmericanOption:: isAmericanOption()
+AmericanOption::AmericanOption(double expiry, double strike) : Option(expiry), _strike(strike)
+{
+    if (expiry < 0 || strike < 0)
+        throw std::invalid_argument("Expiry and strike must be non-negative");
+}
+
+bool AmericanOption::isAmericanOption()
 {
     return true;
 }

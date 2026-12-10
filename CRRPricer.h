@@ -17,8 +17,12 @@ private:
 
     double assetPrice(int n, int i);   // S(n,i) = S0 (1+U)^i (1+D)^(n-i)
 
+
+
 public:
     CRRPricer(Option* option, int depth, double asset_price, double up, double down, double interest_rate);
+
+    CRRPricer(Option* option, int depth, double asset_price, double r, double volatility);
 
     void compute();                              // procedure CRR (recurrence a rebours)
     double get(int n, int i);                    // H(n,i)

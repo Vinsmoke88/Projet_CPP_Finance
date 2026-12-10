@@ -3,11 +3,18 @@
 
 #include "Option.h"
 
-class AmericanOption : public Option{
+class AmericanOption : public Option
+{
+private:
+    double _strike;
 
-public : 
-    virtual bool isAmericanOption() override;
+    friend class AmericanCallOption;
+    friend class AmericanPutOption;
 
+public:
+    AmericanOption(double expiry, double strike);
+
+    bool isAmericanOption() override;
 };
 
 #endif
