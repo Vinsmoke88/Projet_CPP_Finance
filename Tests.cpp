@@ -25,12 +25,11 @@ static void check(const string& name, bool cond)
 }
 static bool near(double a, double b, double tol) { return fabs(a - b) < tol; }
  
-int main()
+int run_all_tests()
 {
     cout << fixed << setprecision(6);
     const double S = 100, K = 100, T = 1.0, r = 0.05, sigma = 0.2;
  
-    // ---------- PARTIE 1 : Black-Scholes ----------
     cout << "\n=== PARTIE 1 : Black-Scholes vanille ===\n";
     CallOption call(T, K);
     PutOption put(T, K);
@@ -50,14 +49,12 @@ int main()
     catch (const invalid_argument&) { check("strike negatif -> exception", true); }
     try { BlackScholesPricer bad(static_cast<EuropeanVanillaOption*>(nullptr), S, r, sigma); check("option nulle -> exception", false); }
     catch (const invalid_argument&) { check("option nulle -> exception", true); }
-    // delta par difference finie
     {
         double h = 1e-4;
         BlackScholesPricer up(&call, S + h, r, sigma), dn(&call, S - h, r, sigma);
         check("delta call = derivee numerique du prix", near(bsCall.delta(), (up() - dn()) / (2 * h), 1e-6));
     }
  
-    // ---------- PARTIE 2 : CRR + digitales ----------
     cout << "\n=== PARTIE 2 : arbre CRR et digitales ===\n";
     BinaryTree<double> bt; bt.setDepth(3);
     for (int n = 0; n <= 3; n++) for (int i = 0; i <= n; i++) bt.setNode(n, i, 10 * n + i);
@@ -65,7 +62,6 @@ int main()
     check("BinaryTree getNode(3,2)=32", bt.getNode(3, 2) == 32);
  
     {
-        // parametres CRR "a la main" (5 pas)
         double U = 0.05, D = -0.045, R = 0.01; int N = 5;
         CRRPricer crrC(&call, N, S, U, D, R);
         CRRPricer crrP(&put,  N, S, U, D, R);
@@ -78,7 +74,6 @@ int main()
         catch (const invalid_argument&) { check("arbitrage (R>U) -> exception", true); }
         try { CRRPricer bad(nullptr, 5, S, U, D, R); check("option nulle -> exception", false); }
         catch (const invalid_argument&) { check("option nulle -> exception", true); }
-        // CRR converge vers BS quand N grandit (parametrage de la section 8 ecrit a la main)
         cout << "Convergence CRR -> Black-Scholes (call, prix BS = " << bsCall() << ") :\n";
         double lastErr = 1e9;
         for (int n : {10, 50, 200, 1000})
@@ -111,7 +106,6 @@ int main()
         check("delta digitale = derivee numerique", near(bsdC.delta(), (up() - dn()) / (2 * h), 1e-6));
     }
  
-    // ---------- PARTIE 3 : Monte-Carlo, asiatiques ----------
     cout << "\n=== PARTIE 3 : Monte-Carlo et asiatiques ===\n";
     {
         BlackScholesMCPricer mc(&call, S, r, sigma);
@@ -137,7 +131,6 @@ int main()
         cout << "MC digital call = " << mcD() << "  BS = " << bsdC() << endl;
         check("MC digitale call proche de BS (< 0.01)", near(mcD(), bsdC(), 0.01));
  
-        // IC se resserre quand N augmente
         BlackScholesMCPricer a(&call, S, r, sigma), b(&call, S, r, sigma);
         a.generate(1000); b.generate(100000);
         auto ca = a.confidenceInterval(), cb = b.confidenceInterval();
@@ -155,7 +148,7 @@ int main()
         check("isAsianOption true / false pour une vanille", aCall.isAsianOption() && !call.isAsianOption());
         check("getExpiry = dernier pas de temps", aCall.getExpiry() == 1.0);
         check("getTimeSteps", aCall.getTimeSteps().size() == 4);
-        vector<double> path = {90, 100, 110, 120};   // moyenne 105
+        vector<double> path = {90, 100, 110, 120};
         check("payoffPath asiatique call = (105-100)=5", near(aCall.payoffPath(path), 5.0, 1e-12));
         check("payoffPath asiatique put = 0", near(aPut.payoffPath(path), 0.0, 1e-12));
         check("payoffPath vanille = payoff(dernier prix)", near(call.payoffPath(path), 20.0, 1e-12));
@@ -168,7 +161,6 @@ int main()
         mcV.generate(300000);
         cout << "Vanille call MC   = " << mcV() << endl;
         check("asiatique call moins chere que la vanille (moyenne moins volatile)", mcA() < mcV());
-        // pour m=1 l'asiatique == vanille
         AsianCallOption a1({1.0}, K);
         BlackScholesMCPricer mc1(&a1, S, r, sigma);
         mc1.generate(300000);
@@ -178,7 +170,6 @@ int main()
         catch (const invalid_argument&) { check("CRR refuse l'asiatique -> exception", true); }
     }
  
-    // ---------- PARTIE 4 (classes americaines seulement) ----------
     cout << "\n=== PARTIE 4 : classes d'options americaines ===\n";
     {
         AmericanCallOption aC(T, K);
@@ -192,10 +183,8 @@ int main()
     }
  
  
-    // ---------- PARTIE 4 : CRR americain et approximation Black-Scholes ----------
     cout << "\n=== PARTIE 4 : CRRPricer americain et constructeur Black-Scholes ===\n";
     {
-        // Constructeur (option, N, S0, r, sigma) : U, D, R de la section 8
         CRRPricer bsTreeC(&call, 1000, S, r, sigma);
         CRRPricer bsTreeP(&put, 1000, S, r, sigma);
         double cC = bsTreeC(), cP = bsTreeP();
@@ -204,7 +193,6 @@ int main()
         check("constructeur BS : put europeen CRR proche de BS (< 0.02)", near(cP, bsPut(), 0.02));
         check("constructeur BS : formule fermee == arbre", near(bsTreeC(true), cC, 1e-8));
  
-        // Comparaison CRR / Monte-Carlo / formule fermee Black-Scholes (section 8)
         BlackScholesMCPricer mcC(&call, S, r, sigma);
         mcC.generate(300000);
         cout << "Call europeen : BS = " << bsCall() << "  CRR = " << cC << "  MC = " << mcC() << endl;
@@ -217,7 +205,6 @@ int main()
         try { CRRPricer bad(&call, 1, S, r, 5.0); check("constructeur BS : arbitrage (sigma enorme, N=1) -> exception", false); }
         catch (const invalid_argument&) { check("constructeur BS : arbitrage (sigma enorme, N=1) -> exception", true); }
  
-        // Options americaines
         AmericanCallOption amC(T, K);
         AmericanPutOption amP(T, K);
         CRRPricer treeAC(&amC, 1000, S, r, sigma);
@@ -230,7 +217,6 @@ int main()
         try { treeAP(true); check("formule fermee americaine -> exception", false); }
         catch (const logic_error&) { check("formule fermee americaine -> exception", true); }
  
-        // Politique d'exercice sur un petit arbre
         double U = 0.05, D = -0.045, R = 0.01; int N = 20;
         AmericanPutOption aPs(T, K);
         AmericanCallOption aCs(T, K);
@@ -241,12 +227,11 @@ int main()
             for (int i = 0; i <= n; i++)
             {
                 double s = S * pow(1 + U, i) * pow(1 + D, n - i);
-                if (tp.get(n, i) < aPs.payoff(s) - 1e-12) valueOk = false;           // H >= intrinseque
+                if (tp.get(n, i) < aPs.payoff(s) - 1e-12) valueOk = false;
                 if (tc.get(n, i) < aCs.payoff(s) - 1e-12) valueOk = false;
-                if (n < N && aCs.payoff(s) > 0 && tc.getExercise(n, i)) callOk = false; // call : jamais d'exercice anticipe dans la monnaie
-                if (n < N && tp.getExercise(n, i) && tp.get(n, i) != aPs.payoff(s)) putHist = false; // si exercice, H = intrinseque
+                if (n < N && aCs.payoff(s) > 0 && tc.getExercise(n, i)) callOk = false;
+                if (n < N && tp.getExercise(n, i) && tp.get(n, i) != aPs.payoff(s)) putHist = false;
             }
-        // noeud tres dans la monnaie pour le put : exercice immediat
         putOk = tp.getExercise(N - 1, 0) && tp.getExercise(N, 0);
         check("H(n,i) >= valeur intrinseque partout (americain)", valueOk);
         check("call americain : jamais exerce avant l'echeance quand il est dans la monnaie", callOk);
@@ -267,4 +252,3 @@ int main()
     cout << "\n==== BILAN : " << nbOk << " OK, " << nbKo << " KO ====\n";
     return nbKo == 0 ? 0 : 1;
 }
- 
