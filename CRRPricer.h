@@ -7,19 +7,21 @@ class CRRPricer
 private:
     Option* _option;
     int _depth;            // N
-    double _S0;            // prix initial du sous-jacent
-    double _U;             // facteur de hausse : S -> S(1+U)
-    double _D;             // facteur de baisse : S -> S(1+D)
-    double _R;             // taux sans risque par pas
-    double _q;             // probabilite risque-neutre (R-D)/(U-D)
-    bool _computed;        // true quand compute() a deja rempli l'arbre
+    double _S0;            // initial price
+    double _U;             // up factor : S -> S(1+U)
+    double _D;             // down factor : S -> S(1+D)
+    double _R;             // risk free rate per step
+    double _q;             // risk neutral probability (R-D)/(U-D)
+    bool _computed;        // true once compute() has filled the trees
     BinaryTree<double> _tree;     // H(n,i)
-    BinaryTree<bool> _exercise;   // [PARTIE 4] politique d'exercice anticipe
+    BinaryTree<bool> _exercise;   // part 4 : true if we exercise at node (n,i)
  
     double assetPrice(int n, int i);   // S(n,i) = S0 (1+U)^i (1+D)^(n-i)
  
-    // [PARTIE 4] parametres de l'approximation de Black-Scholes (section 8 du sujet)
-    // h = T/N, U = e^{(r+s^2/2)h + s sqrt(h)} - 1, D = e^{(r+s^2/2)h - s sqrt(h)} - 1, R = e^{rh} - 1
+    // part 4 : parameters of the BS approximation (section 8 of the subject), with h = T/N
+    // U = exp((r + sigma^2/2) h + sigma sqrt(h)) - 1
+    // D = exp((r + sigma^2/2) h - sigma sqrt(h)) - 1
+    // R = exp(r h) - 1
     static double bsUp(Option* option, int depth, double r, double sigma);
     static double bsDown(Option* option, int depth, double r, double sigma);
     static double bsRate(Option* option, int depth, double r);
@@ -27,12 +29,12 @@ private:
 public:
     CRRPricer(Option* option, int depth, double asset_price, double up, double down, double interest_rate);
  
-    // [PARTIE 4] initialise U, D et R a partir des parametres Black-Scholes
+    // part 4 : same thing but U, D, R are computed from r and sigma
     CRRPricer(Option* option, int depth, double asset_price, double r, double volatility);
  
-    void compute();                              // procedure CRR (recurrence a rebours)
+    void compute();                              // backward procedure
     double get(int n, int i);                    // H(n,i)
-    bool getExercise(int n, int i);              // [PARTIE 4] true si exercice optimal en (n,i)
-    double operator()(bool closed_form = false); // H(0,0) = prix de l'option
+    bool getExercise(int n, int i);              // part 4 : exercise at (n,i) ?
+    double operator()(bool closed_form = false); // H(0,0) = price of the option
 };
  
