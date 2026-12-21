@@ -9,7 +9,7 @@ CRRPricer::CRRPricer(Option* option, int depth, double asset_price, double up, d
     if (_option == nullptr)
         throw std::invalid_argument("CRRPricer : null option");
  
-    // part 3 : the tree can't handle path dependent options
+    // the tree can't handle path dependent options
     if (_option->isAsianOption())
         throw std::invalid_argument("CRRPricer : asian options are not supported");
  
@@ -19,11 +19,11 @@ CRRPricer::CRRPricer(Option* option, int depth, double asset_price, double up, d
  
     _q = (_R - _D) / (_U - _D);
     _tree.setDepth(_depth);
-    _exercise.setDepth(_depth);   // part 4
+    _exercise.setDepth(_depth);
 }
  
-// part 4 : we compute U, D, R and then call the first constructor
-// so the checks (arbitrage, null option...) are only written once
+// we compute U, D, R and then call the first constructor
+// so the checks are only written once
 CRRPricer::CRRPricer(Option* option, int depth, double asset_price, double r, double volatility)
     : CRRPricer(option, depth, asset_price,
                 bsUp(option, depth, r, volatility),
@@ -72,18 +72,12 @@ void CRRPricer::compute()
 {
     const bool american = _option->isAmericanOption();
  
-    // 1) at maturity N : H(N,i) = h(S(N,i)), same as the european option
-    //    the continuation value is 0 at N so intrinsic >= continuation is always true for american
     for (int i = 0; i <= _depth; i++)
     {
         _tree.setNode(_depth, i, _option->payoff(assetPrice(_depth, i)));
         _exercise.setNode(_depth, i, american);
     }
  
-    // 2) go back in time
-    //    continuation = [q H(n+1,i+1) + (1-q) H(n+1,i)] / (1+R)
-    //    european : H(n,i) = continuation
-    //    american : H(n,i) = max(continuation, intrinsic), and we exercise if intrinsic >= continuation
     for (int n = _depth - 1; n >= 0; n--)
     {
         for (int i = 0; i <= n; i++)
@@ -99,7 +93,7 @@ void CRRPricer::compute()
             else
             {
                 _tree.setNode(n, i, continuation);
-                _exercise.setNode(n, i, false);   // never exercised early
+                _exercise.setNode(n, i, false);
             }
         }
     }
@@ -128,13 +122,12 @@ double CRRPricer::operator()(bool closed_form)
         if (_option->isAmericanOption())
             throw std::logic_error("CRRPricer : closed form is not valid for an american option");
  
-        // H(0,0) = 1/(1+R)^N * sum_i C(N,i) q^i (1-q)^(N-i) h(S(N,i))
         double sum = 0.0;
-        double binom = 1.0;  // C(N,0) = 1
+        double binom = 1.0;
         for (int i = 0; i <= _depth; i++)
         {
             sum += binom * std::pow(_q, i) * std::pow(1 - _q, _depth - i) * _option->payoff(assetPrice(_depth, i));
-            binom = binom * (_depth - i) / (i + 1);  // C(N,i+1) = C(N,i) * (N-i)/(i+1), so no factorials
+            binom = binom * (_depth - i) / (i + 1);
         }
         return sum / std::pow(1 + _R, _depth);
     }

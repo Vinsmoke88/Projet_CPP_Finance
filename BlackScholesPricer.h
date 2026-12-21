@@ -8,14 +8,14 @@
 class BlackScholesPricer
 {
     private:
-        EuropeanVanillaOption* _option;          // non nul si option vanille
-        EuropeanDigitalOption* _digitalOption;   // [PARTIE 2] non nul si option digitale
+        EuropeanVanillaOption* _option;
+        EuropeanDigitalOption* _digitalOption;
         double _asset_price;
         double _interest_rate;
         double _volatility;
 
-        double digitalPrice() const;   // [PARTIE 2] prix BS d'une digitale
-        double digitalDelta() const;   // [PARTIE 2] delta BS d'une digitale
+        double digitalPrice() const;
+        double digitalDelta() const;
 
     public:
         BlackScholesPricer(
@@ -25,7 +25,6 @@ class BlackScholesPricer
             double volatility
         );
 
-        // [PARTIE 2] surcharge du constructeur pour les options digitales
         BlackScholesPricer(
             EuropeanDigitalOption* option,
             double asset_price,

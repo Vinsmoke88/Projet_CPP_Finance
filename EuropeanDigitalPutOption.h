@@ -7,7 +7,7 @@ class EuropeanDigitalPutOption : public EuropeanDigitalOption
 {
     public:
         EuropeanDigitalPutOption(double expiry, double strike);
-        // 1 si z <= K, 0 sinon
+        // 1 if z <= K, 0 otherwise
         double payoff(double z) const override;
         optionType GetOptionType() const override;
 };

@@ -3,7 +3,6 @@
 #include <cmath>
 #include <stdexcept>
 
-// Constructeur
 BlackScholesPricer::BlackScholesPricer(
     EuropeanVanillaOption* option,
     double asset_price,
@@ -21,7 +20,6 @@ BlackScholesPricer::BlackScholesPricer(
     }
 }
 
-// [PARTIE 2] Constructeur pour les options digitales
 BlackScholesPricer::BlackScholesPricer(
     EuropeanDigitalOption* option,
     double asset_price,
@@ -39,7 +37,7 @@ BlackScholesPricer::BlackScholesPricer(
     }
 }
 
-// [PARTIE 2] Prix d'une digitale : call = e^{-rT} N(d2), put = e^{-rT} N(-d2)
+// Price of a digital option: call = e^{-rT} N(d²), put = e^{-rT} N(-d²)
 double BlackScholesPricer::digitalPrice() const {
 
     double S = _asset_price;
@@ -48,7 +46,7 @@ double BlackScholesPricer::digitalPrice() const {
     double r = _interest_rate;
     double sigma = _volatility;
 
-    // Cas limites traites comme pour les vanilles
+    
     if (T == 0) {
         return _digitalOption->payoff(S);
     }
@@ -66,7 +64,7 @@ double BlackScholesPricer::digitalPrice() const {
     return std::exp(-r * T) * (1.0 - Nd2);
 }
 
-// [PARTIE 2] Delta d'une digitale : call = e^{-rT} phi(d2) / (S sigma sqrt(T)), put = l'oppose
+// Delta of a digital signal: call = e^{-rT} phi(d2) / (S sigma sqrt(T)), put = the opposite
 double BlackScholesPricer::digitalDelta() const {
 
     double S = _asset_price;
@@ -75,7 +73,7 @@ double BlackScholesPricer::digitalDelta() const {
     double r = _interest_rate;
     double sigma = _volatility;
 
-    // Payoff en escalier : delta nul partout sauf pile sur K (Dirac), on renvoie 0
+    // Stepped payoff: zero delta everywhere except exactly at K (Dirac); we return 0
     if (T == 0 || sigma == 0 || K == 0) {
         return 0.0;
     }
@@ -92,10 +90,10 @@ double BlackScholesPricer::digitalDelta() const {
     return -d;
 }
 
-// Prix de l'option
+// Option price
 double BlackScholesPricer::operator()() const {
 
-    if (_digitalOption != nullptr) {   // [PARTIE 2]
+    if (_digitalOption != nullptr) {
         return digitalPrice();
     }
 
@@ -138,10 +136,10 @@ double BlackScholesPricer::operator()() const {
     }
 }
 
-// Delta de l'option
+// Option delta
 double BlackScholesPricer::delta() const {
 
-    if (_digitalOption != nullptr) {   // [PARTIE 2]
+    if (_digitalOption != nullptr) {
         return digitalDelta();
     }
 

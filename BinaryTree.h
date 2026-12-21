@@ -2,24 +2,23 @@
 #include <vector>
 #include <iostream>
 
-// Arbre binomial "triangulaire" : la ligne n contient n+1 noeuds (i = 0..n).
-// C'est un template : T est le type stocke (double pour les prix, bool pour l'exercice anticipe en partie 4).
-// Tout le code est dans le .h car le compilateur doit voir le code d'un template la ou il est utilise.
+// Triangular binomial tree: line n contains n+1 nodes
+// This is a template: T is the storage type
 template <typename T>
 class BinaryTree
 {
 private:
-    int _depth = 0;                       // N
-    std::vector<std::vector<T>> _tree;    // _tree[n][i] = valeur au pas n, noeud i
+    int _depth = 0;
+    std::vector<std::vector<T>> _tree;
 
 public:
-    // Fixe N et redimensionne : N+1 lignes, la ligne n a n+1 cases
+    // Sets N and resizes: N+1 rows; row n has n+1 cells
     void setDepth(int depth)
     {
         _depth = depth;
-        _tree.resize(_depth + 1);          // ajoute ou supprime des lignes
+        _tree.resize(_depth + 1);
         for (int n = 0; n <= _depth; n++)
-            _tree[n].resize(n + 1);        // ajoute ou supprime des cases dans la ligne n
+            _tree[n].resize(n + 1);
     }
 
     void setNode(int n, int i, T value)
@@ -32,7 +31,7 @@ public:
         return _tree[n][i];
     }
 
-    // Affichage simple : une ligne par pas de temps
+    // Simple display: one line per time step
     void display()
     {
         for (int n = 0; n <= _depth; n++)
