@@ -2,6 +2,7 @@
 #ifndef OPTION_H
 #define OPTION_H
 #include <vector>
+#include <cmath>
 
 class Option 
 {
