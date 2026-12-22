@@ -74,15 +74,6 @@ g++ -std=c++17 -I. example_main.cpp (Get-ChildItem *.cpp | Where-Object { $_.Nam
 .\example.exe
 ```
 
-Expected output (the Monte Carlo values vary slightly from one run to another):
-
-```
-Black-Scholes : 10.4506
-CRR           : 10.4489
-Monte Carlo   : about 10.45
-Asian (MC)    : about 6.9
-```
-
 If you use another file with its own `main()`, put it in the folder and compile everything:
 
 ```bash
@@ -93,7 +84,7 @@ Only one `main()` must be present among the compiled files.
 
 ## 3. Run the tests
 
-`Tests.cpp` does not contain a `main()`: the command below provides one on the fly, so no file with a `main()` is needed. The folder must not contain any other `main()`.
+`Tests.cpp` does not contain a `main()`: the command below provides one on the fly, so no file with a `main()` is needed. The folder must not contain any other `main()`. We have made our own tests but all the DVL tests have passed.
 
 Linux / macOS / Git Bash:
 
