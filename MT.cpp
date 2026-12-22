@@ -3,6 +3,7 @@
 MT::MT() : _gen(std::random_device{}()) {}
 
 MT& MT::getInstance() {
+    // Created only once, at the first call
     static MT instance;
     return instance;
 }
